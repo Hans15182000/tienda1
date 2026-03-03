@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración Profesional - Florería</title>
+    <style>
+        /* Diseño moderno, limpio y profesional */
+        :root {
+            --primario: #2c3e50;
+            --secundario: #3498db;
+            --exito: #27ae60;
+            --peligro: #e74c3c;
+            --alerta: #f39c12;
+            --fondo: #f4f7f6;
+            --texto: #333;
+        }
+
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 20px; background-color: var(--fondo); color: var(--texto); }
+        
+        .cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; background: white; padding: 15px 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        h1 { color: var(--primario); margin: 0; font-size: 24px; }
+        h2 { color: var(--primario); margin-top: 0; font-size: 18px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        
+        /* Tarjetas de finanzas */
+        .panel-finanzas { display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; }
+        .caja { flex: 1; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); text-align: center; border-top: 5px solid var(--secundario); min-width: 200px; }
+        .caja.ganancia { border-top-color: var(--exito); }
+        .caja.gasto { border-top-color: var(--peligro); }
+        .valor { font-size: 28px; font-weight: bold; margin-top: 10px; }
+        .positivo { color: var(--exito); }
+        .negativo { color: var(--peligro); }
+
+        /* Estructura de columnas */
+        .contenedor-principal { display: flex; gap: 20px; flex-wrap: wrap; }
+        .columna-izq { flex: 2; min-width: 60%; }
+        .columna-der { flex: 1; min-width: 30%; }
+
+        /* Secciones y Formularios */
+        .seccion { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .formulario-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+        
+        /* Controles */
+        input, select { padding: 10px; border: 1px solid #ccc; border-radius: 6px; width: 100%; box-sizing: border-box; font-family: inherit; }
+        input:focus, select:focus { outline: none; border-color: var(--secundario); box-shadow: 0 0 5px rgba(52, 152, 219, 0.3); }
+        
+        button { font-family: inherit; background-color: var(--secundario); color: white; border: none; padding: 10px 15px; border-radius: 6px; cursor: pointer; transition: 0.2s; font-weight: bold; width: 100%; }
+        button:hover { filter: brightness(0.9); }
+        .btn-exito { background-color: var(--exito); }
+        .btn-peligro { background-color: var(--peligro); }
+        .btn-editar { background-color: var(--alerta); }
+        .btn-excel { background-color: #107c41; width: auto; padding: 10px 20px; }
+        .btn-cancelar { background-color: #95a5a6; display: none; }
+        
+        /* Tabla */
+        .buscador-container { margin-bottom: 15px; }
+        .buscador-container input { width: 100%; padding: 12px; font-size: 16px; border-radius: 8px; border: 1px solid #bdc3c7; }
+        
+        .tabla-contenedor { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+        th { background-color: var(--primario); color: white; font-weight: 500; }
+        tr:hover { background-color: #f9fbfd; }
+        
+        .operacion-grupo { display: flex; gap: 5px; }
+        .operacion-grupo select, .operacion-grupo input { width: auto; min-width: 70px; padding: 6px; }
+        .operacion-grupo button { width: auto; padding: 6px 12px; }
+
+        /* Pestañas del Historial */
+        .tabs { display: flex; gap: 5px; margin-bottom: 10px; border-bottom: 2px solid #eee; padding-bottom: 0; }
+        .tab { padding: 8px 10px; cursor: pointer; background: #f9f9f9; border-radius: 6px 6px 0 0; border: 1px solid #ddd; border-bottom: none; font-size: 13px; font-weight: bold; color: #7f8c8d; }
+        .tab.activo { background: white; color: var(--primario); border-top: 3px solid var(--secundario); margin-bottom: -2px; padding-bottom: 10px; }
+        .tab-content { display: none; background: white; max-height: 350px; overflow-y: auto; padding-top: 10px; }
+        .tab-content.activo { display: block; }
+
+        /* Lista Historial */
+        .historial-lista { padding: 0; margin: 0; list-style: none; }
+        .historial-item { padding: 10px; border-bottom: 1px solid #eee; font-size: 14px; }
+        .historial-item span.fecha { color: #7f8c8d; font-size: 12px; display: block; margin-bottom: 3px; }
+        .historial-vacio { color: #95a5a6; text-align: center; font-style: italic; padding: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="cabecera">
+        <h1>🌻 Florería - Panel de Administración</h1>
+        <button class="btn-excel" onclick="descargarReporte()">📊 Exportar a Excel</button>
+    </div>
+
+    <div class="panel-finanzas">
+        <div class="caja">
+            <h3>Ingresos Brutos</h3>
+            <div class="valor" id="txt-ingresos">$0.00</div>
+        </div>
+        <div class="caja gasto">
+            <h3>Gastos Operativos</h3>
+            <div class="valor negativo" id="txt-gastos">$0.00</div>
+        </div>
+        <div class="caja ganancia">
+            <h3>Ganancia Neta</h3>
+            <div class="valor" id="txt-ganancia">$0.00</div>
+        </div>
+    </div>
+
+    <div class="contenedor-principal">
+        
+        <div class="columna-izq">
+            
+            <div class="seccion" id="seccion-flor">
+                <h2 id="titulo-formulario-flor">➕ Añadir Nueva Flor al Inventario</h2>
+                <div class="formulario-grid">
+                    <div>
+                        <label>Nombre de la flor</label>
+                        <input type="text" id="nueva-flor-nombre" placeholder="Ej. Orquídeas">
+                    </div>
+                    <div>
+                        <label>Stock Unidades</label>
+                        <input type="number" id="nueva-flor-stock-u" placeholder="0" min="0">
+                    </div>
+                    <div>
+                        <label>Stock Paquetes</label>
+                        <input type="number" id="nueva-flor-stock-p" placeholder="0" min="0">
+                    </div>
+                    <div>
+                        <label>Precio x Unidad ($)</label>
+                        <input type="number" id="nueva-flor-precio-u" placeholder="0.00" step="0.01" min="0">
+                    </div>
+                    <div>
+                        <label>Precio x Paquete ($)</label>
+                        <input type="number" id="nueva-flor-precio-p" placeholder="0.00" step="0.01" min="0">
+                    </div>
+                    <div>
+                        <button class="btn-exito" id="btn-guardar-flor" onclick="guardarFlor()">Guardar Flor</button>
+                        <button class="btn-cancelar" id="btn-cancelar-edicion" onclick="cancelarEdicion()" style="margin-top: 5px;">Cancelar</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="seccion">
+                <h2>📦 Inventario, Ventas y Entradas de Almacén</h2>
+                <div class="buscador-container">
+                    <input type="text" id="buscador" placeholder="🔍 Buscar flor por nombre..." onkeyup="filtrarTabla()">
+                </div>
+                
+                <div class="tabla-contenedor">
+                    <table id="tabla-principal">
+                        <thead>
+                            <tr>
+                                <th>Flor / Variedad</th>
+                                <th>Unidades</th>
+                                <th>Paquetes</th>
+                                <th>Precios ($)</th>
+                                <th>Operación (Vender / Ingresar)</th>
+                                <th>Opciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-inventario">
+                            </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <button class="btn-peligro" style="width: auto; margin-bottom: 40px;" onclick="reiniciarSistema()">⚠️ Borrar Base de Datos y Reiniciar</button>
+
+        </div>
+
+        <div class="columna-der">
+            
+            <div class="seccion">
+                <h2>💸 Registrar Gasto</h2>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <input type="text" id="desc-gasto" placeholder="¿En qué se gastó? (Luz, Agua, Insumos)">
+                    <input type="number" id="monto-gasto" placeholder="Monto total $" step="0.01" min="0">
+                    <button class="btn-peligro" onclick="agregarGasto()">Registrar Gasto</button>
+                </div>
+            </div>
+
+            <div class="seccion">
+                <h2 style="border-bottom: none; padding-bottom: 0;">📜 Historial Separado</h2>
+                
+                <div class="tabs">
+                    <div class="tab activo" onclick="cambiarTab('ventas', this)">💸 Ventas</div>
+                    <div class="tab" onclick="cambiarTab('entradas', this)">📦 Entradas</div>
+                    <div class="tab" onclick="cambiarTab('gastos', this)">🔴 Gastos</div>
+                    <div class="tab" onclick="cambiarTab('otros', this)">⚙️ Otros</div>
+                </div>
+
+                <div id="tab-ventas" class="tab-content activo">
+                    <ul class="historial-lista" id="lista-ventas"></ul>
+                </div>
+                <div id="tab-entradas" class="tab-content">
+                    <ul class="historial-lista" id="lista-entradas"></ul>
+                </div>
+                <div id="tab-gastos" class="tab-content">
+                    <ul class="historial-lista" id="lista-gastos"></ul>
+                </div>
+                <div id="tab-otros" class="tab-content">
+                    <ul class="historial-lista" id="lista-otros"></ul>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. DATOS POR DEFECTO Y CARGA DESDE MEMORIA ---
+        let finanzas = JSON.parse(localStorage.getItem("floreria_finanzas")) || { ingresos: 0.0, gastos: 0.0 };
+        let inventario = JSON.parse(localStorage.getItem("floreria_inventario")) || [
+            { id: 0, nombre: "Rosas Rojas", stock_unidades: 150, stock_paquetes: 20, precio_unidad: 2.50, precio_paquete: 45.00 },
+            { id: 1, nombre: "Girasoles", stock_unidades: 40, stock_paquetes: 15, precio_unidad: 4.00, precio_paquete: 35.00 }
+        ];
+        let historial = JSON.parse(localStorage.getItem("floreria_historial")) || [];
+        
+        let indiceEdicion = -1;
+
+        // --- 2. FUNCIONES BASE ---
+        function guardarDatos() {
+            localStorage.setItem("floreria_finanzas", JSON.stringify(finanzas));
+            localStorage.setItem("floreria_inventario", JSON.stringify(inventario));
+            localStorage.setItem("floreria_historial", JSON.stringify(historial));
+        }
+
+        // Nueva función de historial que acepta el "tipo" de movimiento
+        function registrarEnHistorial(mensaje, tipo = 'otros') {
+            let fecha = new Date();
+            let fechaStr = fecha.toLocaleDateString() + " " + fecha.toLocaleTimeString();
+            
+            historial.unshift({ fecha: fechaStr, accion: mensaje, tipo: tipo });
+            
+            // Aumentamos el límite a 200 registros para que tengas más datos guardados
+            if(historial.length > 200) historial.pop(); 
+            guardarDatos();
+        }
+
+        function cambiarTab(tabId, elementoClickeado) {
+            // Quitar clase activa de todas las pestañas y contenidos
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('activo'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('activo'));
+            
+            // Poner clase activa solo al seleccionado
+            elementoClickeado.classList.add('activo');
+            document.getElementById('tab-' + tabId).classList.add('activo');
+        }
+
+        function actualizarPantalla() {
+            // Actualizar Finanzas
+            document.getElementById('txt-ingresos').innerText = "$" + finanzas.ingresos.toFixed(2);
+            document.getElementById('txt-gastos').innerText = "$" + finanzas.gastos.toFixed(2);
+            let ganancia = finanzas.ingresos - finanzas.gastos;
+            let divGanancia = document.getElementById('txt-ganancia');
+            divGanancia.innerText = "$" + ganancia.toFixed(2);
+            divGanancia.className = ganancia >= 0 ? "valor positivo" : "valor negativo";
+
+            filtrarTabla();
+            renderizarHistorial();
+        }
+
+        // --- 3. RENDERIZAR HISTORIAL SEPARADO ---
+        function renderizarHistorial() {
+            let htmlVentas = '', htmlEntradas = '', htmlGastos = '', htmlOtros = '';
+            let contVentas = 0, contEntradas = 0, contGastos = 0, contOtros = 0;
+
+            historial.forEach(item => {
+                // Si hay datos viejos sin "tipo", los manda a "otros"
+                let tipo = item.tipo || 'otros'; 
+                let li = `<li class="historial-item"><span class="fecha">${item.fecha}</span>${item.accion}</li>`;
+
+                if (tipo === 'ventas') { htmlVentas += li; contVentas++; }
+                else if (tipo === 'entradas') { htmlEntradas += li; contEntradas++; }
+                else if (tipo === 'gastos') { htmlGastos += li; contGastos++; }
+                else { htmlOtros += li; contOtros++; }
+            });
+
+            document.getElementById('lista-ventas').innerHTML = contVentas ? htmlVentas : "<li class='historial-vacio'>No hay ventas registradas.</li>";
+            document.getElementById('lista-entradas').innerHTML = contEntradas ? htmlEntradas : "<li class='historial-vacio'>No hay entradas de almacén.</li>";
+            document.getElementById('lista-gastos').innerHTML = contGastos ? htmlGastos : "<li class='historial-vacio'>No hay gastos registrados.</li>";
+            document.getElementById('lista-otros').innerHTML = contOtros ? htmlOtros : "<li class='historial-vacio'>No hay otros movimientos.</li>";
+        }
+
+        // --- 4. BUSCADOR Y TABLA ---
+        function filtrarTabla() {
+            let textoBusqueda = document.getElementById('buscador').value.toLowerCase();
+            let tabla = document.getElementById('tabla-inventario');
+            tabla.innerHTML = ""; 
+
+            inventario.forEach((flor, index) => {
+                if (flor.nombre.toLowerCase().includes(textoBusqueda)) {
+                    let fila = `<tr>
+                        <td><strong>${flor.nombre}</strong></td>
+                        <td><span style="font-size: 18px; font-weight:bold;">${flor.stock_unidades}</span></td>
+                        <td><span style="font-size: 18px; font-weight:bold;">${flor.stock_paquetes}</span></td>
+                        <td>U: $${flor.precio_unidad.toFixed(2)}<br>P: $${flor.precio_paquete.toFixed(2)}</td>
+                        <td>
+                            <div class="operacion-grupo">
+                                <select id="acc-tipo-${index}" style="background-color: #f1f2f6;">
+                                    <option value="vender">💸 Vender</option>
+                                    <option value="ingresar">📦 Ingresar</option>
+                                </select>
+                                <select id="acc-formato-${index}">
+                                    <option value="unidad">Unidades</option>
+                                    <option value="paquete">Paquetes</option>
+                                </select>
+                                <input type="number" id="acc-cant-${index}" value="1" min="1" placeholder="Cant.">
+                                <button class="btn-secundario" onclick="ejecutarOperacion(${index})" style="background-color: #34495e;">Aplicar</button>
+                            </div>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn-editar" onclick="editarFlor(${index})" title="Editar">✏️</button>
+                                <button class="btn-peligro" onclick="borrarFlor(${index})" title="Borrar">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>`;
+                    tabla.innerHTML += fila;
+                }
+            });
+        }
+
+        // --- 5. OPERACIONES CENTRALES ---
+        function ejecutarOperacion(index) {
+            let accion = document.getElementById(`acc-tipo-${index}`).value;
+            let formato = document.getElementById(`acc-formato-${index}`).value;
+            let cantidad = parseInt(document.getElementById(`acc-cant-${index}`).value);
+            let flor = inventario[index];
+
+            if (isNaN(cantidad) || cantidad <= 0) { alert("Ingresa una cantidad válida."); return; }
+
+            if (accion === 'vender') {
+                if (formato === 'unidad') {
+                    if (flor.stock_unidades >= cantidad) {
+                        flor.stock_unidades -= cantidad;
+                        let cobro = flor.precio_unidad * cantidad;
+                        finanzas.ingresos += cobro;
+                        registrarEnHistorial(`✅ ${cantidad} unid. de <b>${flor.nombre}</b> (+$${cobro.toFixed(2)})`, 'ventas');
+                    } else { alert("Stock insuficiente de unidades."); return; }
+                } else {
+                    if (flor.stock_paquetes >= cantidad) {
+                        flor.stock_paquetes -= cantidad;
+                        let cobro = flor.precio_paquete * cantidad;
+                        finanzas.ingresos += cobro;
+                        registrarEnHistorial(`✅ ${cantidad} paq. de <b>${flor.nombre}</b> (+$${cobro.toFixed(2)})`, 'ventas');
+                    } else { alert("Stock insuficiente de paquetes."); return; }
+                }
+            } else if (accion === 'ingresar') {
+                if (formato === 'unidad') {
+                    flor.stock_unidades += cantidad;
+                    registrarEnHistorial(`📦 +${cantidad} unid. de <b>${flor.nombre}</b>`, 'entradas');
+                } else {
+                    flor.stock_paquetes += cantidad;
+                    registrarEnHistorial(`📦 +${cantidad} paq. de <b>${flor.nombre}</b>`, 'entradas');
+                }
+            }
+            
+            guardarDatos();
+            actualizarPantalla();
+        }
+
+        // --- 6. GESTIÓN DE FLORES E INVENTARIO ---
+        function guardarFlor() {
+            let nombre = document.getElementById('nueva-flor-nombre').value;
+            let stockU = parseInt(document.getElementById('nueva-flor-stock-u').value) || 0;
+            let stockP = parseInt(document.getElementById('nueva-flor-stock-p').value) || 0;
+            let precioU = parseFloat(document.getElementById('nueva-flor-precio-u').value) || 0;
+            let precioP = parseFloat(document.getElementById('nueva-flor-precio-p').value) || 0;
+
+            if (nombre !== "") {
+                if (indiceEdicion === -1) {
+                    inventario.push({ id: Date.now(), nombre: nombre, stock_unidades: stockU, stock_paquetes: stockP, precio_unidad: precioU, precio_paquete: precioP });
+                    registrarEnHistorial(`🌷 Nueva flor añadida: <b>${nombre}</b>`, 'otros');
+                } else {
+                    inventario[indiceEdicion].nombre = nombre;
+                    inventario[indiceEdicion].stock_unidades = stockU;
+                    inventario[indiceEdicion].stock_paquetes = stockP;
+                    inventario[indiceEdicion].precio_unidad = precioU;
+                    inventario[indiceEdicion].precio_paquete = precioP;
+                    registrarEnHistorial(`✏️ Catálogo actualizado: <b>${nombre}</b>`, 'otros');
+                }
+                guardarDatos();
+                actualizarPantalla();
+                cancelarEdicion();
+            } else { alert("El nombre de la flor es obligatorio."); }
+        }
+
+        function editarFlor(index) {
+            let flor = inventario[index];
+            document.getElementById('nueva-flor-nombre').value = flor.nombre;
+            document.getElementById('nueva-flor-stock-u').value = flor.stock_unidades;
+            document.getElementById('nueva-flor-stock-p').value = flor.stock_paquetes;
+            document.getElementById('nueva-flor-precio-u').value = flor.precio_unidad;
+            document.getElementById('nueva-flor-precio-p').value = flor.precio_paquete;
+            
+            indiceEdicion = index;
+            document.getElementById('titulo-formulario-flor').innerText = "✏️ Editando: " + flor.nombre;
+            document.getElementById('btn-guardar-flor').innerText = "Actualizar Cambios";
+            document.getElementById('btn-guardar-flor').className = "btn-editar";
+            document.getElementById('btn-cancelar-edicion').style.display = "inline-block";
+            document.getElementById('seccion-flor').scrollIntoView({behavior: "smooth"});
+        }
+
+        function cancelarEdicion() {
+            indiceEdicion = -1;
+            document.getElementById('nueva-flor-nombre').value = "";
+            document.getElementById('nueva-flor-stock-u').value = "";
+            document.getElementById('nueva-flor-stock-p').value = "";
+            document.getElementById('nueva-flor-precio-u').value = "";
+            document.getElementById('nueva-flor-precio-p').value = "";
+            
+            document.getElementById('titulo-formulario-flor').innerText = "➕ Añadir Nueva Flor al Inventario";
+            document.getElementById('btn-guardar-flor').innerText = "Guardar Flor";
+            document.getElementById('btn-guardar-flor').className = "btn-exito";
+            document.getElementById('btn-cancelar-edicion').style.display = "none";
+        }
+
+        function borrarFlor(index) {
+            let flor = inventario[index];
+            if (confirm(`¿Eliminar '${flor.nombre}' definitivamente del inventario?`)) {
+                registrarEnHistorial(`🗑️ Eliminado del catálogo: <b>${flor.nombre}</b>`, 'otros');
+                inventario.splice(index, 1);
+                guardarDatos();
+                actualizarPantalla();
+            }
+        }
+
+        function agregarGasto() {
+            let montoInput = document.getElementById('monto-gasto').value;
+            let monto = parseFloat(montoInput);
+            let desc = document.getElementById('desc-gasto').value || "Gasto general";
+
+            if (!isNaN(monto) && monto > 0) {
+                finanzas.gastos += monto;
+                document.getElementById('monto-gasto').value = ""; 
+                document.getElementById('desc-gasto').value = ""; 
+                
+                registrarEnHistorial(`🔴 ${desc} (-$${monto.toFixed(2)})`, 'gastos');
+                guardarDatos();
+                actualizarPantalla();
+            } else {
+                alert("Ingresa un monto válido.");
+            }
+        }
+
+        // --- 7. EXPORTACIÓN Y REINICIO ---
+        function descargarReporte() {
+            let csv = "\ufeff"; 
+            csv += "--- REPORTE FINANCIERO ---\n";
+            csv += "Ingresos Brutos,Gastos Operativos,Ganancia Neta\n";
+            let ganancia = finanzas.ingresos - finanzas.gastos;
+            csv += `${finanzas.ingresos.toFixed(2)},${finanzas.gastos.toFixed(2)},${ganancia.toFixed(2)}\n\n`;
+
+            csv += "--- INVENTARIO ACTUAL ---\n";
+            csv += "Flor/Variedad,Stock Unidades,Stock Paquetes,Precio Unidad,Precio Paquete\n";
+            inventario.forEach(flor => {
+                csv += `${flor.nombre},${flor.stock_unidades},${flor.stock_paquetes},${flor.precio_unidad},${flor.precio_paquete}\n`;
+            });
+
+            csv += "\n--- HISTORIAL DETALLADO ---\n";
+            csv += "Fecha,Categoria,Movimiento\n";
+            historial.forEach(item => {
+                let textoLimpio = item.accion.replace(/<\/?[^>]+(>|$)/g, ""); // Quitar negritas HTML
+                let cat = item.tipo ? item.tipo.toUpperCase() : "OTROS";
+                csv += `${item.fecha},${cat},${textoLimpio}\n`;
+            });
+
+            let blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            let enlace = document.createElement("a");
+            enlace.href = URL.createObjectURL(blob);
+            enlace.download = "Reporte_General_Floreria.csv";
+            document.body.appendChild(enlace);
+            enlace.click();
+            document.body.removeChild(enlace);
+        }
+
+        function reiniciarSistema() {
+            if(confirm("🚨 ¡ADVERTENCIA! Vas a borrar todo el historial, las ventas, los gastos y volverás a tener solo las rosas y girasoles iniciales. ¿Estás seguro?")) {
+                localStorage.clear();
+                location.reload(); 
+            }
+        }
+
+        // Iniciar la aplicación
+        actualizarPantalla();
+    </script>
+</body>
+</html>
